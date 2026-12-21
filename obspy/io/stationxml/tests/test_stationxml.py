@@ -1117,6 +1117,29 @@ class TestStationXML():
             {'networks': ['IV'], 'stations': ['IV.LATE (Latera)'],
              'channels': []}
 
+    def test_empty_float_tag_is_read_as_none(self):
+        """
+        An empty (e.g. self-closing) float type tag like ``<SampleRate/>`` is
+        valid XML and should be read as None without raising a warning.
+        """
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<FDSNStationXML xmlns="http://www.fdsn.org/xml/station/1" '
+            'schemaVersion="1.1"><Source>test</Source>'
+            '<Created>2025-12-16T23:21:02</Created>'
+            '<Network code="II"><Station code="PET">'
+            '<Latitude>53.0233</Latitude><Longitude>158.6499</Longitude>'
+            '<Elevation>100.0</Elevation><Site><Name>PET</Name></Site>'
+            '<Channel code="BHZ" locationCode="00">'
+            '<Latitude>53.0233</Latitude><Longitude>158.6499</Longitude>'
+            '<Elevation>100.0</Elevation><Depth>0.0</Depth>'
+            '<SampleRate/></Channel></Station></Network></FDSNStationXML>')
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter("always")
+            inv = obspy.read_inventory(io.BytesIO(xml.encode()))
+        assert len(w) == 0
+        assert inv[0][0][0].sample_rate is None
+
     def test_units_during_identity_stage(self):
         """
         """

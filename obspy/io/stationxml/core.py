@@ -307,6 +307,10 @@ def _read_floattype(parent, tag, cls, unit=False, datum=False,
     if elem is None:
         return None
 
+    # An empty tag (e.g. `<SampleRate/>`) is valid XML and means no value.
+    if elem.text is None or not elem.text.strip():
+        return None
+
     # Catch non convertible numbers.
     try:
         convert = float(elem.text)
